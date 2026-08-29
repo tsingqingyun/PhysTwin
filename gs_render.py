@@ -29,8 +29,12 @@ except:
 import numpy as np
 from kornia import create_meshgrid
 import copy
-import pytorch3d
-import pytorch3d.ops as ops
+try:
+    import pytorch3d
+    import pytorch3d.ops as ops
+except ImportError:
+    pytorch3d = None
+    ops = None
 
 
 def render_set(model_path, name, iteration, views, gaussians, pipeline, background, train_test_exp, separate_sh, disable_sh=False):
@@ -219,6 +223,11 @@ def remove_gaussians_with_point_mesh_distance(gaussians, mesh_sampled_points, di
         mesh_sampled_points (Tensor): Sampled points from the mesh
         dist_threshold (float): Distance threshold (in meters) to remove the gaussians
     '''
+
+    if ops is None:
+        raise ImportError(
+            "remove_gaussians_with_point_mesh_distance requires optional pytorch3d"
+        )
 
     gaussians_xyz = gaussians._xyz.detach()
     # dists_knn = ops.knn_points(gaussians_xyz.unsqueeze(0), mesh_sampled_points.unsqueeze(0), K=1, norm=2)
